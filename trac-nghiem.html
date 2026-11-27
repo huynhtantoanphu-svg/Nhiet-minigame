@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trắc nghiệm: Sự truyền nhiệt</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8E7;--ink:#1F2A5C;--card:#fff;--soft:#FFE9C7;--ok:#2E9E5B;--bad:#D6453D;--okbg:#D7F2DF;--badbg:#FADBD8;--acc:#FF7A3D;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670;--okbg:#1E4D33;--badbg:#5A2A2A}}
+:root[data-theme="dark"]{--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670;--okbg:#1E4D33;--badbg:#5A2A2A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-weight:900;font-size:clamp(26px,5vw,40px)}
+.card{background:var(--card);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
+.emo{font-size:clamp(70px,16vw,120px);line-height:1.1}
+.q{margin:0;font-weight:900;font-size:clamp(22px,4vw,32px)}
+.meta{font-weight:800;font-size:clamp(16px,2.6vw,20px)}
+.bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.opts{display:flex;flex-direction:column;gap:10px;width:100%}
+button{font:inherit;font-weight:800;border:0;border-radius:20px;cursor:pointer;color:var(--ink);background:var(--soft);padding:16px 18px;font-size:clamp(18px,3vw,26px);text-align:left}
+button.o.ok{background:var(--okbg);outline:4px solid var(--ok)}
+button.o.no{background:var(--badbg);outline:4px solid var(--bad)}
+button.o:disabled{cursor:default}
+button.go{background:var(--ink);color:var(--bg);text-align:center;align-self:center;padding:14px 30px}
+input{font:inherit;font-weight:800;font-size:clamp(20px,3.5vw,28px);padding:12px 16px;border-radius:18px;border:3px solid var(--soft);background:var(--bg);color:var(--ink);width:100%;text-align:center}
+.fb{font-weight:700;font-size:clamp(17px,2.8vw,24px);min-height:30px}
+.star{font-size:clamp(40px,9vw,70px)}
+.score{font-size:clamp(56px,12vw,100px);font-weight:900;line-height:1}
+.rev{width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:clamp(16px,2.6vw,21px)}
+.rev div{background:var(--soft);border-radius:16px;padding:10px 14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>📝 Trắc nghiệm: Sự truyền nhiệt</h1>
+
+<section class="card" id="start">
+<div class="emo">🔥🥄🧊</div>
+<p class="q">8 câu hỏi vui. Em sẵn sàng chưa?</p>
+<input id="nm" placeholder="Nhập tên của em" maxlength="30" aria-label="Tên của em">
+<button class="go" id="st">Bắt đầu ▶</button>
+</section>
+
+<section class="card hide" id="play">
+<div class="meta" id="meta"></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="emo" id="emo"></div>
+<p class="q" id="q"></p>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb"></div>
+<button class="go hide" id="nx">Câu tiếp ➜</button>
+</section>
+
+<section class="card hide" id="end">
+<div class="star" id="stars"></div>
+<div class="score" id="sc"></div>
+<p class="q" id="msg"></p>
+<div class="rev" id="rev"></div>
+<button class="go" id="again">Làm lại 🔄</button>
+</section>
+</main>
+<script>
+var Q=[
+{e:"🌡️",q:"Nhiệt truyền theo chiều nào?",o:["Từ vật nóng sang vật lạnh hơn","Từ vật lạnh sang vật nóng hơn","Nhiệt đứng yên, không truyền"],x:"Nhiệt luôn đi từ vật nóng sang vật lạnh hơn."},
+{e:"🍲🥄",q:"Thìa kim loại để trong nồi canh nóng. Cán thìa sẽ thế nào?",o:["Nóng lên","Lạnh đi","Không thay đổi"],x:"Cán thìa nhận nhiệt từ canh nóng nên nóng lên."},
+{e:"🧊✋",q:"Em cầm cục nước đá thấy lạnh vì sao?",o:["Nhiệt từ tay truyền sang đá, tay mất nhiệt","Cái lạnh chui vào tay em","Cục đá có nhiều nhiệt hơn tay"],x:"Nhiệt từ tay truyền sang đá, nên tay mất nhiệt và thấy lạnh."},
+{e:"📈",q:"Vật nhận thêm nhiệt thì sẽ thế nào?",o:["Nóng lên","Lạnh đi","Biến mất"],x:"Vật nhận nhiệt thì nóng lên."},
+{e:"🥛💧",q:"Đặt cốc sữa nóng vào chậu nước lạnh. Sữa sẽ thế nào?",o:["Nguội đi","Nóng hơn","Đông thành đá ngay"],x:"Sữa truyền nhiệt cho nước lạnh nên sữa nguội đi."},
+{e:"🍦☀️",q:"Cây kem để ngoài nắng. Kem nhận hay mất nhiệt?",o:["Nhận nhiệt, nóng lên và chảy ra","Mất nhiệt, lạnh thêm","Không nhận, không mất"],x:"Kem nhận nhiệt từ không khí nóng nên nóng lên và chảy ra."},
+{e:"📉",q:"Vật mất bớt nhiệt thì sẽ thế nào?",o:["Lạnh đi","Nóng lên","Nặng hơn"],x:"Vật mất nhiệt thì lạnh đi."},
+{e:"🧤♨️",q:"Ôm bình nước nóng ngày trời lạnh, tay ấm lên vì sao?",o:["Nhiệt từ bình truyền sang tay","Tay tự sinh ra nhiệt","Cái nóng của bình biến mất"],x:"Nhiệt từ bình nước nóng truyền sang tay nên tay ấm lên."}
+];
+var i=0,sc=0,wrong=[],locked=false,name="";
+function $(d){return document.getElementById(d)}
+function shuf(a){for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
+function show(){
+var q=Q[i];locked=false;
+$("meta").textContent="Câu "+(i+1)+"/"+Q.length+" · Điểm: "+sc;
+$("bar").style.width=(i/Q.length*100)+"%";
+$("emo").textContent=q.e;$("q").textContent=q.q;$("fb").textContent="";
+$("nx").classList.add("hide");
+var box=$("opts");box.innerHTML="";
+shuf(q.o.map(function(t,idx){return{t:t,c:idx===0}})).forEach(function(op,n){
+var b=document.createElement("button");b.className="o";b.textContent=["A. ","B. ","C. "][n]+op.t;
+b.dataset.c=op.c?"1":"0";
+b.onclick=function(){pick(b,op.c)};box.appendChild(b);
+});
+}
+function pick(b,ok){
+if(locked)return;locked=true;
+var all=$("opts").children;
+for(var j=0;j<all.length;j++){all[j].disabled=true;if(all[j].dataset.c==="1")all[j].className="o ok"}
+if(ok){sc++;$("fb").textContent="🎉 Đúng rồi! "+Q[i].x}
+else{b.className="o no";wrong.push(i);$("fb").textContent="😮 Chưa đúng. "+Q[i].x}
+$("meta").textContent="Câu "+(i+1)+"/"+Q.length+" · Điểm: "+sc;
+$("nx").textContent=i===Q.length-1?"Xem kết quả 🏆":"Câu tiếp ➜";
+$("nx").classList.remove("hide");
+}
+function finish(){
+$("play").classList.add("hide");$("end").classList.remove("hide");
+var st=sc>=7?3:(sc>=5?2:(sc>=3?1:0));
+$("stars").textContent=st?"⭐".repeat(st):"🌱";
+$("sc").textContent=sc+"/"+Q.length;
+var hi=name?name+", ":"";
+$("msg").textContent=sc>=7?hi+"em giỏi quá, đúng là nhà khoa học nhí! 🎉":(sc>=5?hi+"em làm tốt lắm, cố thêm chút nữa nhé! 👏":hi+"em xem lại bài rồi thử lần nữa nha! 💪");
+var r=$("rev");r.innerHTML="";
+if(wrong.length){var h=document.createElement("div");h.textContent="Các câu em cần xem lại:";r.appendChild(h);
+wrong.forEach(function(n){var d=document.createElement("div");d.textContent="Câu "+(n+1)+": "+Q[n].x;r.appendChild(d)})}
+}
+$("st").onclick=function(){name=$("nm").value.trim();i=0;sc=0;wrong=[];$("start").classList.add("hide");$("play").classList.remove("hide");show()};
+$("nx").onclick=function(){i++;if(i>=Q.length)finish();else show()};
+$("again").onclick=function(){$("end").classList.add("hide");$("start").classList.remove("hide")};
+</script>
+</body>
+</html>
