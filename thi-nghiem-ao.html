@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thí nghiệm ảo: Sự truyền nhiệt</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8E7;--ink:#1F2A5C;--card:#fff;--soft:#FFE9C7;--ok:#2E9E5B;--bad:#D6453D;--warn:#FFE08A;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670;--warn:#6B5A1E}}
+:root[data-theme="dark"]{--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670;--warn:#6B5A1E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;font-weight:900;font-size:clamp(24px,5vw,38px)}
+.step{background:var(--card);border-radius:24px;padding:14px 20px;font-weight:800;font-size:clamp(18px,3vw,26px);text-align:center}
+.safe{background:var(--warn);border-radius:20px;padding:10px 16px;font-weight:800;text-align:center;font-size:clamp(15px,2.5vw,20px)}
+.lab{background:var(--card);border-radius:28px;padding:8px}
+svg{width:100%;height:auto;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:inherit;font-weight:900;border:0;border-radius:20px;cursor:pointer;color:var(--ink);background:var(--soft);padding:12px 20px;font-size:clamp(17px,2.8vw,24px)}
+button.main{background:var(--ok);color:#fff}
+button.on{outline:5px solid var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.panel{background:var(--card);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.panel p{margin:0;font-weight:700;font-size:clamp(17px,2.8vw,24px)}
+input[type=range]{width:min(100%,520px);height:36px;accent-color:#FF7A3D}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fb{background:var(--card);border-radius:24px;padding:14px;text-align:center;font-weight:700;font-size:clamp(16px,2.6vw,22px);display:flex;flex-direction:column;gap:10px;align-items:center}
+.fb div{min-height:64px}
+.res{background:var(--soft);border-radius:24px;padding:16px;text-align:center;font-weight:800;font-size:clamp(18px,3vw,26px)}
+.hide{display:none}
+.fl{animation:fl 1s ease-in-out infinite;font-size:34px}
+.fl.dn{animation-name:fd}
+@keyframes fl{0%{transform:translateY(24px);opacity:0}50%{opacity:1}100%{transform:translateY(-24px);opacity:0}}
+@keyframes fd{0%{transform:translateY(-24px);opacity:0}50%{opacity:1}100%{transform:translateY(24px);opacity:0}}
+.sp{transition:transform .8s ease}
+</style>
+</head>
+<body>
+<main>
+<h1>🔬 Thí nghiệm ảo: Sự truyền nhiệt</h1>
+<div class="step" id="step"></div>
+<div class="safe">⚠️ Ngoài đời thật: không tự ý chạm vào nước nóng, làm theo hướng dẫn của cô giáo.</div>
+<div class="lab">
+<svg viewBox="0 0 700 400" role="img" aria-label="Hai cốc nước và hai chiếc thìa">
+<g id="gw"></g><g id="gc"></g>
+</svg>
+</div>
+<div class="panel" id="pg">
+<p>🤔 Em đoán xem, cán thìa trong <b>nước đá</b> sẽ thế nào?</p>
+<div class="row"><button id="gh">🔥 Nóng lên</button><button id="gl">❄️ Lạnh đi</button></div>
+<button class="main" id="ins" disabled>⬇️ Cắm thìa vào cốc</button>
+</div>
+<div class="panel hide" id="pt">
+<p>⏳ Thời gian: <b id="min">0</b> phút</p>
+<input type="range" id="sl" min="0" max="5" step="0.1" value="0" aria-label="Thời gian">
+<div class="row"><button class="main" id="ff">⏩ Tua nhanh</button><button id="rs">↺ Làm lại</button></div>
+</div>
+<div class="cols hide" id="fbs">
+<div class="fb"><button id="tw">✋ Sờ cán thìa (nước ấm)</button><div id="ow"></div></div>
+<div class="fb"><button id="tc">✋ Sờ cán thìa (nước đá)</button><div id="oc"></div></div>
+</div>
+<div class="res hide" id="res"></div>
+</main>
+<script>
+var NS="http://www.w3.org/2000/svg";
+function $(i){return document.getElementById(i)}
+var cups=[{x:175,t:"w",name:"Nước ấm",water:"#FFB27A",tc:[255,122,61]},{x:525,t:"c",name:"Nước đá",water:"#9CD0FF",tc:[61,165,255]}];
+var NEU=[201,206,214],inserted=false,p=0,guess=null,timer=null;
+function el(n,a,txt,par){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;par.appendChild(e);return e}
+var spoons=[],arrows=[];
+cups.forEach(function(c,i){
+var x=c.x;
+el("polygon",{points:(x-95)+",200 "+(x+95)+",200 "+(x+72)+",370 "+(x-72)+",370",fill:"none",stroke:"currentColor","stroke-width":6,"stroke-linejoin":"round"},"",$("gc"));
+el("polygon",{points:(x-90)+",225 "+(x+90)+",225 "+(x+71)+",366 "+(x-71)+",366",fill:c.water},"",$("gw"));
+el("text",{x:x,y:395,"text-anchor":"middle","font-size":26,"font-weight":800,fill:"currentColor"},c.name,$("gc"));
+if(c.t==="c"){el("text",{x:x-40,y:310,"font-size":40},"🧊",$("gw"));el("text",{x:x+20,y:335,"font-size":36},"🧊",$("gw"))}
+else el("text",{x:x-24,y:190,"font-size":44},"♨️",$("gc"));
+var g=el("g",{"class":"sp",transform:"translate("+x+",-150)"},"",$("gc"));
+var h=el("rect",{x:-10,y:40,width:20,height:215,rx:10,fill:"rgb("+NEU+")",stroke:"#555","stroke-width":2},"",g);
+el("ellipse",{cx:0,cy:272,rx:26,ry:16,fill:"#B8BEC8",stroke:"#555","stroke-width":2},"",g);
+spoons.push({g:g,h:h,x:x});
+var a=el("text",{x:x+42,y:150,"font-size":34,"class":"fl"+(c.t==="c"?" dn":""),visibility:"hidden"},c.t==="c"?"⬇️":"⬆️",$("gc"));
+arrows.push(a);
+});
+function mix(a,b,k){return "rgb("+a.map(function(v,i){return Math.round(v+(b[i]-v)*k)}).join(",")+")"}
+function k(){return inserted?Math.min(1,p/3):0}
+function stepText(){
+var s=$("step");
+if(!inserted)s.textContent="Bước 1–2: Em đoán trước, rồi cắm thìa vào cốc";
+else if(p===0)s.textContent="Bước 3: Kéo thanh thời gian hoặc bấm Tua nhanh";
+else if(p<3)s.textContent="Bước 3: Chờ thêm chút nữa... nhiệt đang đi trong cán thìa";
+else s.textContent="Bước 4: Sờ cán thìa và so sánh với dự đoán của em";
+}
+function paint(){
+var kk=k();
+cups.forEach(function(c,i){
+spoons[i].h.setAttribute("fill",mix(NEU,c.tc,kk));
+spoons[i].g.setAttribute("transform","translate("+c.x+","+(inserted?0:-150)+")");
+arrows[i].setAttribute("visibility",inserted&&p>0&&p<4.5?"visible":"hidden");
+});
+$("min").textContent=p.toFixed(1).replace(".",",");
+$("sl").value=p;
+stepText();
+if(inserted&&p>=3){$("res").classList.remove("hide");
+var ok=guess==="l";
+$("res").innerHTML=(guess?("Em đoán: cán thìa nước đá "+(guess==="l"?"lạnh đi":"nóng lên")+(ok?" ✅ Đúng rồi! 🎉":" ❌ Chưa đúng, em xem lại nhé.")+"<br>"):"")+"💡 Nhiệt đi từ vật nóng sang vật lạnh hơn. Thìa nhận nhiệt thì nóng lên, thìa mất nhiệt thì lạnh đi.";
+}else $("res").classList.add("hide");
+}
+function pick(v){guess=v;$("gh").className=v==="h"?"on":"";$("gl").className=v==="l"?"on":"";$("ins").disabled=false}
+$("gh").onclick=function(){pick("h")};
+$("gl").onclick=function(){pick("l")};
+$("ins").onclick=function(){inserted=true;$("pg").classList.add("hide");$("pt").classList.remove("hide");$("fbs").classList.remove("hide");paint()};
+$("sl").oninput=function(){p=+this.value;paint()};
+$("ff").onclick=function(){clearInterval(timer);if(p>=5)p=0;timer=setInterval(function(){p=Math.min(5,p+0.05);paint();if(p>=5)clearInterval(timer)},60)};
+$("rs").onclick=function(){clearInterval(timer);inserted=false;p=0;guess=null;$("gh").className="";$("gl").className="";$("ins").disabled=true;$("pg").classList.remove("hide");$("pt").classList.add("hide");$("fbs").classList.add("hide");$("ow").textContent="";$("oc").textContent="";paint()};
+$("tw").onclick=function(){var v=k();$("ow").textContent=v<0.1?"Chưa thấy khác gì. Chờ thêm nhé!":(v<0.6?"Hơi ấm ấm rồi!":"Ấm lên rõ rệt! 🔥 Nhiệt từ nước đi lên cán thìa.")};
+$("tc").onclick=function(){var v=k();$("oc").textContent=v<0.1?"Chưa thấy khác gì. Chờ thêm nhé!":(v<0.6?"Hơi mát mát rồi!":"Lạnh đi rõ rệt! ❄️ Nhiệt từ tay đi sang thìa, tay mất nhiệt nên thấy lạnh.")};
+paint();
+</script>
+</body>
+</html>
