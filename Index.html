@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ai nhanh hơn? Nóng lên hay lạnh đi</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8E7;--ink:#1F2A5C;--card:#fff;--fire:#FF7A3D;--ice:#2F8EE8;--ok:#2E9E5B;--bad:#D6453D;--soft:#FFE9C7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670}}
+:root[data-theme="dark"]{--bg:#141B3D;--ink:#FFF3DC;--card:#222C5E;--soft:#2B3670}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:900px;padding:20px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(28px,5vw,44px);margin:0;font-weight:900;text-align:center}
+.teams{display:flex;gap:12px}
+.team{flex:1;background:var(--card);border-radius:24px;padding:12px;text-align:center;font-weight:900;font-size:clamp(18px,3vw,26px);border:5px solid transparent}
+.team.on{border-color:var(--ink);background:var(--soft)}
+.team b{font-size:1.6em;display:block}
+.fire b{color:var(--fire)}.ice b{color:var(--ice)}
+.stage{background:var(--card);border-radius:32px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.turn{font-weight:800;font-size:clamp(18px,3vw,24px)}
+.emo{font-size:clamp(80px,18vw,150px);line-height:1.1}
+.q{font-size:clamp(22px,4vw,34px);font-weight:800;margin:0}
+.q em{font-style:normal;color:var(--fire)}
+.btns{display:flex;gap:16px}
+.btns button{flex:1;font:inherit;font-weight:900;font-size:clamp(22px,4.5vw,36px);padding:22px 10px;border:0;border-radius:28px;color:#1b1b1b;cursor:pointer}
+.hot{background:#FFB27A}.cold{background:#9CD0FF}
+.btns button:disabled{opacity:.45;cursor:default}
+.btns button.right{outline:6px solid var(--ok);opacity:1}
+.btns button.wrong{outline:6px solid var(--bad)}
+.fb{min-height:96px;font-size:clamp(18px,3vw,26px);font-weight:700}
+.fb strong{display:block;font-size:1.3em;margin-bottom:4px}
+.go{font:inherit;font-weight:900;font-size:clamp(20px,3.5vw,28px);padding:16px 28px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);cursor:pointer;align-self:center}
+.bar{height:14px;background:var(--soft);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fire);width:0;transition:width .3s}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🏃 Ai nhanh hơn? 🔥 hay ❄️</h1>
+<div class="teams">
+<div class="team fire" id="t0">🔥 Đội Lửa<b id="s0">0</b></div>
+<div class="team ice" id="t1">🧊 Đội Băng<b id="s1">0</b></div>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="stage" id="play">
+<div class="turn" id="turn"></div>
+<div class="emo" id="emo"></div>
+<p class="q" id="q"></p>
+<div class="btns">
+<button class="hot" id="bh">🔥 Nóng lên</button>
+<button class="cold" id="bc">❄️ Lạnh đi</button>
+</div>
+<div class="fb" id="fb"></div>
+<button class="go hide" id="next">Câu tiếp ➜</button>
+</div>
+<div class="stage hide" id="end">
+<div class="emo" id="trophy">🏆</div>
+<p class="q" id="win"></p>
+<p id="note">Nhớ nhé: nhiệt luôn đi từ vật nóng sang vật lạnh hơn.</p>
+<button class="go" id="again">Chơi lại 🔄</button>
+</div>
+</main>
+<script>
+var Q=[
+{e:"🧊🥛",t:"Thả viên đá vào cốc nước. <em>NƯỚC</em> thế nào?",a:"c",x:"Nước truyền nhiệt cho viên đá, nên nước lạnh đi."},
+{e:"🧊💧",t:"Viên đá trong cốc nước. <em>ĐÁ</em> thế nào?",a:"h",x:"Đá nhận nhiệt từ nước, nên đá nóng lên và tan ra."},
+{e:"🍲🥄",t:"Thìa kim loại để trong nồi canh nóng. <em>CÁN THÌA</em> thế nào?",a:"h",x:"Nhiệt từ canh truyền lên cán thìa, nên cán thìa nóng lên."},
+{e:"🧤♨️",t:"Em ôm bình nước nóng ngày trời lạnh. <em>TAY</em> thế nào?",a:"h",x:"Nhiệt từ bình truyền sang tay, nên tay ấm lên."},
+{e:"🥛💧",t:"Cốc sữa nóng đặt vào chậu nước lạnh. <em>SỮA</em> thế nào?",a:"c",x:"Sữa truyền nhiệt cho nước lạnh, nên sữa nguội đi."},
+{e:"🥄🧊",t:"Thìa cắm trong nước đá. <em>TAY CẦM CÁN THÌA</em> thế nào?",a:"c",x:"Nhiệt từ tay truyền sang thìa, nên tay mất nhiệt và thấy lạnh."},
+{e:"🍦☀️",t:"Cây kem để ngoài nắng. <em>KEM</em> thế nào?",a:"h",x:"Kem nhận nhiệt từ không khí nóng, nên kem nóng lên và chảy ra."},
+{e:"🍵🌬️",t:"Ly trà nóng để lâu trên bàn. <em>TRÀ</em> thế nào?",a:"c",x:"Trà truyền nhiệt ra không khí mát hơn, nên trà nguội đi."}
+];
+var NAMES=["Đội Lửa 🔥","Đội Băng 🧊"];
+var i=0,sc=[0,0],locked=false;
+function $(id){return document.getElementById(id)}
+function show(){
+var q=Q[i],t=i%2;
+$("t0").className="team fire"+(t===0?" on":"");
+$("t1").className="team ice"+(t===1?" on":"");
+$("turn").textContent="Câu "+(i+1)+"/"+Q.length+" · Lượt của "+NAMES[t];
+$("emo").textContent=q.e;
+$("q").innerHTML=q.t;
+$("fb").innerHTML="";
+$("next").classList.add("hide");
+$("bh").disabled=$("bc").disabled=false;
+$("bh").className="hot";$("bc").className="cold";
+$("bar").style.width=(i/Q.length*100)+"%";
+locked=false;
+}
+function pick(c){
+if(locked)return;locked=true;
+var q=Q[i],t=i%2,ok=(c===q.a);
+if(ok){sc[t]++;$("s"+t).textContent=sc[t];}
+var right=q.a==="h"?$("bh"):$("bc"),mine=c==="h"?$("bh"):$("bc");
+$("bh").disabled=$("bc").disabled=true;
+right.className+=" right";right.disabled=false;
+if(!ok){mine.className+=" wrong";}
+$("fb").innerHTML="<strong>"+(ok?"🎉 Đúng rồi! +1 điểm":"😮 Chưa đúng, thử lại câu sau nhé!")+"</strong>"+q.x;
+$("next").textContent=i===Q.length-1?"Xem kết quả 🏆":"Câu tiếp ➜";
+$("next").classList.remove("hide");
+}
+$("bh").onclick=function(){pick("h")};
+$("bc").onclick=function(){pick("c")};
+$("next").onclick=function(){
+i++;
+if(i>=Q.length){
+$("play").classList.add("hide");$("end").classList.remove("hide");
+$("bar").style.width="100%";
+var w=sc[0]===sc[1]?"Hòa nhau! Hai đội đều giỏi 👏":(sc[0]>sc[1]?NAMES[0]:NAMES[1])+" chiến thắng! 🎉";
+$("win").textContent=w+" ("+sc[0]+" - "+sc[1]+")";
+}else show();
+};
+$("again").onclick=function(){i=0;sc=[0,0];$("s0").textContent=0;$("s1").textContent=0;$("end").classList.add("hide");$("play").classList.remove("hide");show();};
+show();
+</script>
+</body>
+</html>
